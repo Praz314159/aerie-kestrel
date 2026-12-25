@@ -508,6 +508,101 @@ pub fn decode_pcs_proof(
     })
 }
 
+/// Decoded external-PCS aggregate proof (reuses Aerie's exact header, salt frame, and PIOP wire codecs).
+#[cfg(feature = "internals")]
+#[derive(Clone, Debug)]
+pub struct DecodedExternalPcsProof {
+    pub salt_mode: SaltMode,
+    pub degree: FalconDegree,
+    pub records: usize,
+    pub salts: SaltFrame,
+    pub commitment_bytes: Vec<u8>,
+    pub projection_outputs: super::projection::ProjectionOutputs,
+    pub stage1: super::stage1::Stage1Proof,
+    pub stage2: super::stage2::Stage2Proof,
+    pub stage3: super::stage3::Stage3Proof,
+    pub piop_work: Vec<u8>,
+    pub pcs: Vec<u8>,
+}
+
+/// Encode an Aerie PIOP proof backed by an external PCS (e.g. Kestrel) using Aerie's exact
+/// 27-byte header, salt transport frame, canonical PIOP frames, and length-prefixed PCS section.
+#[cfg(feature = "internals")]
+#[allow(clippy::too_many_arguments)]
+pub fn encode_external_pcs_proof_from_view(
+    degree: FalconDegree,
+    records: usize,
+    salts: SaltView<'_>,
+    commitment_bytes: &[u8],
+    projection_outputs: &super::projection::ProjectionOutputs,
+    stage1: &super::stage1::Stage1Proof,
+    stage2: &super::stage2::Stage2Proof,
+    stage3: &super::stage3::Stage3Proof,
+    piop_work: &[u8],
+    pcs: &[u8],
+) -> Result<Vec<u8>, AggregationError> {
+    let shapes = stage_shapes(degree, records)?;
+    let mut buffer = Vec::with_capacity(
+        HEADER_BYTES + commitment_bytes.len() + piop_work.len() + pcs.len() + 8192,
+    );
+    write_header(&mut buffer, salts.mode().magic(), degree, records);
+    write_transport_view(&mut buffer, records, salts)?;
+    buffer.extend_from_slice(commitment_bytes);
+    write_piop_frames(
+        &mut buffer,
+        &shapes,
+        PiopFramesRef {
+            outputs: projection_outputs,
+            stage1,
+            stage2,
+            stage3,
+            work: piop_work,
+        },
+    )?;
+    if pcs.is_empty() || pcs.len() > MAX_PCS_PROOF_BYTES {
+        return Err(AggregationError::MalformedProof(
+            MalformedProof::NonCanonicalLength,
+        ));
+    }
+    buffer.extend_from_slice(&(pcs.len() as u64).to_le_bytes());
+    buffer.extend_from_slice(pcs);
+    Ok(buffer)
+}
+
+/// Decode an external-PCS Aerie proof, checking exact header, salt frame, commitment length,
+/// canonical PIOP frames, and trailing-byte rejection.
+#[cfg(feature = "internals")]
+pub fn decode_external_pcs_proof(
+    degree: FalconDegree,
+    expected_commitment_bytes: usize,
+    bytes: &[u8],
+) -> Result<DecodedExternalPcsProof, AggregationError> {
+    let (salt_mode, records) = peek_pcs_proof_header(degree, bytes)?;
+    let mut reader = &bytes[HEADER_BYTES..];
+    let salts = read_transport_frame(&mut reader, salt_mode, records)?;
+    if reader.len() < expected_commitment_bytes {
+        return Err(AggregationError::MalformedProof(MalformedProof::Truncated));
+    }
+    let commitment_bytes = reader[..expected_commitment_bytes].to_vec();
+    reader = &reader[expected_commitment_bytes..];
+    let shapes = stage_shapes(degree, records)?;
+    let frames = read_piop_frames(&mut reader, &shapes)?;
+    let pcs = read_pcs_section(&mut reader)?;
+    Ok(DecodedExternalPcsProof {
+        salt_mode,
+        degree,
+        records,
+        salts,
+        commitment_bytes,
+        projection_outputs: frames.outputs,
+        stage1: frames.stage1,
+        stage2: frames.stage2,
+        stage3: frames.stage3,
+        piop_work: frames.work,
+        pcs,
+    })
+}
+
 /// Check the fixed-width PCS header without decoding or allocating for the
 /// proof body. The returned record count has already been bounded.
 #[doc(hidden)]

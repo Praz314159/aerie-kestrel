@@ -56,6 +56,8 @@ aerie-keccak = { path = "crates/aerie-keccak" }
 aerie-simd = { path = "crates/aerie-simd" }
 aerie-falcon-native = { path = "crates/aerie-falcon-native", default-features = false }
 aerie-profiling = { path = "crates/aerie-profiling" }
+kestrel-pcs = { git = "https://github.com/Praz314159/Talon.git", rev = "f302fc5" }
+talon-math = { git = "https://github.com/Praz314159/Talon.git", rev = "f302fc5" }
 
 # Pin upstream Akita and its exact jolt-field revision together.
 # Advance them deliberately; a local checkout can still override them

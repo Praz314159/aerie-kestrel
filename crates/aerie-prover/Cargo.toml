@@ -44,6 +44,8 @@ tracing = { workspace = true }
 shake = { workspace = true }
 spongefish = { workspace = true }
 rayon = { workspace = true, optional = true }
+kestrel-pcs = { workspace = true }
+talon-math = { workspace = true }
 
 [dev-dependencies]
 aerie-falcon = { workspace = true, features = ["internals"] }

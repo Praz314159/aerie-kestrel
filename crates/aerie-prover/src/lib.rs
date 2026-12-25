@@ -1,5 +1,7 @@
 //! Falcon aggregate proving over verifier-safe common protocol support.
 pub(crate) use aerie_falcon::error;
+#[cfg(feature = "internals")]
+pub mod kestrel;
 pub(crate) mod protocol;
 pub(crate) mod substrate;
 pub use aerie_falcon::{

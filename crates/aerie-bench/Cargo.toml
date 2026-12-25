@@ -43,6 +43,7 @@ rayon = { workspace = true }
 tracing = { workspace = true }
 aerie-profiling = { workspace = true, optional = true }
 dhat = { workspace = true, optional = true }
+kestrel-pcs = { workspace = true }
 
 [lints.rust]
 # The library forbids unsafe code in `src/lib.rs`; only the benchmark's
@@ -61,5 +62,11 @@ cast_precision_loss = "allow"
 [[bench]]
 name = "falcon"
 path = "benches/falcon.rs"
+harness = false
+required-features = ["falcon-bench"]
+
+[[bench]]
+name = "falcon_kestrel"
+path = "benches/falcon_kestrel.rs"
 harness = false
 required-features = ["falcon-bench"]

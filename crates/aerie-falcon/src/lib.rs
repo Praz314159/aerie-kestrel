@@ -20,6 +20,8 @@
 
 #[doc(hidden)]
 pub mod error;
+#[cfg(feature = "internals")]
+pub mod kestrel;
 #[doc(hidden)]
 pub mod protocol;
 #[doc(hidden)]

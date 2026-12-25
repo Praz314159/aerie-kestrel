@@ -1,3 +1,29 @@
+> **Kestrel PCS Adapter Fork (`aerie-kestrel`)**
+>
+> This fork of [`a16z/aerie`](https://github.com/a16z/aerie) integrates the **Kestrel** flat unstructured Module-SIS polynomial commitment scheme from [**Talon**](https://github.com/Praz314159/Talon) as an alternative PCS backend on Aerie's exact FN-DSA v1.2 statement, fixtures, encodability tables, and Stages 1–3 PIOP, accompanying [*Birds of a Feather Fold Together*](https://eprint.iacr.org/2026/3585) (IACR ePrint 2026/3585; Lean 4 formalization in [`talon-lean`](https://github.com/Praz314159/talon-lean)).
+>
+> **Quick Start (Aerie + Kestrel):**
+> ```sh
+> # Run Aerie + Kestrel integration and tamper tests
+> RUSTFLAGS="-C target-cpu=native" cargo test -p aerie-prover --features internals kestrel --release
+>
+> # Benchmark Aerie + Kestrel (Fanned & Tucked tails, N = 32,768 Falcon-512 signatures)
+> RUSTFLAGS="-C target-cpu=native" cargo bench -p aerie-bench --features falcon-bench --bench falcon_kestrel -- 32768 --common-salt --tail=all
+> ```
+>
+> **Citation:**
+> ```bibtex
+> @misc{cryptoeprint:2026/3585,
+>       author = {Prashanth Ramakrishna},
+>       title = {Birds of a Feather Fold Together},
+>       howpublished = {Cryptology {ePrint} Archive, Paper 2026/3585},
+>       year = {2026},
+>       url = {https://eprint.iacr.org/2026/3585}
+> }
+> ```
+
+---
+
 # Aerie
 
 Aerie aggregates Falcon-512 or Falcon-1024 signatures into one succinct

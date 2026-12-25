@@ -38,6 +38,7 @@ dependencies = [
  "aerie-prover",
  "aerie-simd",
  "dhat",
+ "kestrel-pcs",
  "rayon",
  "tracing",
 ]
@@ -60,9 +61,11 @@ dependencies = [
  "akita-types",
  "akita-verifier",
  "jolt-field",
+ "kestrel-pcs",
  "rayon",
  "sha3 0.10.9",
  "spongefish",
+ "talon-math",
  "tracing",
 ]
 
@@ -170,9 +173,11 @@ dependencies = [
  "akita-verifier",
  "jolt-field",
  "jolt-poly",
+ "kestrel-pcs",
  "rayon",
  "shake",
  "spongefish",
+ "talon-math",
  "tracing",
 ]
 
@@ -795,6 +800,14 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.0",
  "hybrid-array",
+]
+
+[[package]]
+name = "kestrel-pcs"
+version = "0.1.0"
+source = "git+https://github.com/Praz314159/Talon.git?rev=f302fc5#f302fc56f38ea33ceef968219bf99f8290d3c993"
+dependencies = [
+ "talon-math",
 ]
 
 [[package]]
@@ -1455,6 +1468,14 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-io-kit",
  "windows",
+]
+
+[[package]]
+name = "talon-math"
+version = "0.1.0"
+source = "git+https://github.com/Praz314159/Talon.git?rev=f302fc5#f302fc56f38ea33ceef968219bf99f8290d3c993"
+dependencies = [
+ "rayon",
 ]
 
 [[package]]
